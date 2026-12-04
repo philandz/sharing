@@ -292,7 +292,7 @@ async fn accept_join_link_rejects_archived_budget() {
         .expect("create join link");
 
     let err = biz
-        .accept_join_link(&token, "user-joiner")
+        .accept_join_link(&token, "user-joiner", "")
         .await
         .expect_err("an archived budget must reject the join");
     assert_eq!(err.code(), Code::FailedPrecondition);
