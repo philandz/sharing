@@ -24,13 +24,19 @@ impl BudgetService for ActiveBudgetService {
     async fn delete_org_budgets_admin(
         &self,
         _: tonic::Request<sharing::pb::service::budget::DeleteOrgBudgetsAdminRequest>,
-    ) -> Result<tonic::Response<sharing::pb::service::budget::DeleteOrgBudgetsAdminResponse>, tonic::Status> {
+    ) -> Result<
+        tonic::Response<sharing::pb::service::budget::DeleteOrgBudgetsAdminResponse>,
+        tonic::Status,
+    > {
         unimplemented!()
     }
     async fn count_org_budgets_admin(
         &self,
         _: tonic::Request<sharing::pb::service::budget::DeleteOrgBudgetsAdminRequest>,
-    ) -> Result<tonic::Response<sharing::pb::service::budget::CountOrgBudgetsAdminResponse>, tonic::Status> {
+    ) -> Result<
+        tonic::Response<sharing::pb::service::budget::CountOrgBudgetsAdminResponse>,
+        tonic::Status,
+    > {
         unimplemented!()
     }
 
