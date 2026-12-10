@@ -23,6 +23,25 @@ struct ArchivedBudgetService;
 /// unused by these tests.
 #[tonic::async_trait]
 impl BudgetService for ArchivedBudgetService {
+    async fn delete_org_budgets_admin(
+        &self,
+        _: tonic::Request<sharing::pb::service::budget::DeleteOrgBudgetsAdminRequest>,
+    ) -> Result<
+        tonic::Response<sharing::pb::service::budget::DeleteOrgBudgetsAdminResponse>,
+        tonic::Status,
+    > {
+        unimplemented!()
+    }
+    async fn count_org_budgets_admin(
+        &self,
+        _: tonic::Request<sharing::pb::service::budget::DeleteOrgBudgetsAdminRequest>,
+    ) -> Result<
+        tonic::Response<sharing::pb::service::budget::CountOrgBudgetsAdminResponse>,
+        tonic::Status,
+    > {
+        unimplemented!()
+    }
+
     async fn get_budget_status(
         &self,
         _request: Request<GetBudgetStatusRequest>,
@@ -279,7 +298,7 @@ async fn accept_join_link_rejects_archived_budget() {
         .expect("create join link");
 
     let err = biz
-        .accept_join_link(&token, "user-joiner")
+        .accept_join_link(&token, "user-joiner", "")
         .await
         .expect_err("an archived budget must reject the join");
     assert_eq!(err.code(), Code::FailedPrecondition);

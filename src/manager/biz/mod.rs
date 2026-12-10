@@ -864,6 +864,7 @@ impl SharingBiz {
         &self,
         token: &str,
         user_id: &str,
+        display_name: &str,
     ) -> Result<AcceptJoinLinkResponse, Status> {
         let (budget_id, _org_id, generating_user_id) = self
             .repo
@@ -884,6 +885,8 @@ impl SharingBiz {
             .check_role(user_id, &budget_id)
             .await?;
         if role != BudgetRole::Unspecified {
+            self.remember_member_name(&budget_id, user_id, display_name)
+                .await;
             return Ok(AcceptJoinLinkResponse {
                 success: true,
                 budget_id: budget_id.clone(),
@@ -904,6 +907,8 @@ impl SharingBiz {
             )
             .await?;
 
+        self.remember_member_name(&budget_id, user_id, display_name)
+            .await;
         tracing::info!(
             "User {user_id} joined budget {budget_id} via link from {generating_user_id}"
         );
@@ -911,6 +916,24 @@ impl SharingBiz {
             success: true,
             budget_id,
         })
+    }
+
+    /// Stores the name a member joined with on their participant row. Members from another
+    /// workspace are not in the budget org's user list, so listing participants cannot enrich
+    /// them and they would show as "Anonymous". Best effort: a failure only loses the name.
+    async fn remember_member_name(&self, budget_id: &str, user_id: &str, display_name: &str) {
+        let name = display_name.trim();
+        if name.is_empty() {
+            return;
+        }
+        self.ensure_member_participant_row(budget_id, user_id).await;
+        if let Err(e) = self
+            .repo
+            .upsert_member_display_names(budget_id, &[(user_id.to_string(), name.to_string())])
+            .await
+        {
+            tracing::warn!(error = ?e, budget_id, user_id, "could not store the member's name");
+        }
     }
 
     // -----------------------------------------------------------------------
