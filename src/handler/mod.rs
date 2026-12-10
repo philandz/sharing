@@ -308,7 +308,10 @@ impl SharingService for SharingHandler {
             .await?;
         let req = request.into_inner();
         validate::non_empty("token", &req.token)?;
-        let resp = self.biz.accept_join_link(&req.token, &user_id).await?;
+        let resp = self
+            .biz
+            .accept_join_link(&req.token, &user_id, &req.display_name)
+            .await?;
         Ok(Response::new(resp))
     }
 
